@@ -8,8 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SmartBudget" />
   <title>SmartBudget — Spese & Piano di Risparmio</title>
-  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Crect x='110' y='150' width='292' height='212' rx='36' fill='none' stroke='%23ffffff' stroke-width='26'/%3E%3Cpath d='M110 212 H402' stroke='%23ffffff' stroke-width='22'/%3E%3Ccircle cx='336' cy='286' r='22' fill='%23ffffff'/%3E%3Cpath d='M290 120 L355 75 L395 115' fill='none' stroke='%23a7f3d0' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link rel="manifest" href="manifest.json" />
+  <link id="favicon-link" rel="icon" type="image/png" href="smartbudget-icon-512.png" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="smartbudget-icon-512.png" />
   <style>
     :root {
       --bg: #f3f5f8;
@@ -54,7 +55,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: calc(var(--nav-height) + 24px); transition: background 0.25s, color 0.25s; }
 
-    /* Header minimal */
     header {
       position: sticky; top: 0; z-index: 40;
       background: var(--surface); border-bottom: 1px solid var(--border);
@@ -76,13 +76,11 @@
     .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
     .icon-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 
-    /* Container & Views */
     .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
     .view { display: none; animation: fadeIn 0.2s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Dashboard Grid & Widgets */
     .dashboard-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
     .dashboard-grid.single-col .widget { grid-column: span 12 !important; }
     .widget { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
@@ -97,7 +95,6 @@
 
     .widget-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
 
-    /* KPI Cards */
     .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
     .kpi-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .kpi-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
@@ -105,7 +102,6 @@
     .kpi-value.pos { color: var(--primary); }
     .kpi-value.neg { color: var(--danger); }
 
-    /* Budget Bar */
     .budget-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
     .budget-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; }
     .progress-track { width: 100%; height: 9px; background: var(--border); border-radius: 99px; overflow: hidden; }
@@ -113,7 +109,6 @@
     .progress-fill.warn { background: var(--warning); }
     .progress-fill.over { background: var(--danger); }
 
-    /* Forms & Inputs */
     .form-grid { display: grid; gap: 10px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
@@ -136,7 +131,6 @@
     .btn-danger:hover { background: var(--danger); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
 
-    /* Transaction List */
     .tx-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
     .tx-item {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -152,7 +146,6 @@
     .tx-amount.income { color: var(--primary); }
     .tx-amount.expense { color: var(--danger); }
 
-    /* Donut Chart */
     .chart-box { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: center; }
     .donut-wrap { position: relative; width: 170px; height: 170px; }
     .donut-center {
@@ -166,7 +159,6 @@
     .legend-left { display: flex; align-items: center; gap: 8px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; }
 
-    /* Savings Goals */
     .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 16px; }
     .goal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
     .goal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -174,7 +166,6 @@
     .goal-sub { font-size: 0.78rem; color: var(--text-muted); }
     .goal-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* Settings Tabs & Rows */
     .settings-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
     .stab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-weight: 600; font-size: 0.84rem; cursor: pointer; white-space: nowrap; }
     .stab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -183,7 +174,6 @@
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .setting-row:last-child { border-bottom: none; }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
       background: var(--surface); border-top: 1px solid var(--border);
@@ -198,7 +188,6 @@
     .nav-item span.nav-ico { font-size: 1.25rem; }
     .nav-item.active { color: var(--primary); }
 
-    /* Modals & PIN Lock */
     .overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
@@ -210,7 +199,6 @@
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
-    /* PIN Pad */
     .pin-screen { text-align: center; max-width: 340px; }
     .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0; }
     .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary); transition: background 0.15s; }
@@ -232,7 +220,6 @@
 </head>
 <body>
 
-  <!-- Header -->
   <header>
     <div class="brand">
       <svg id="app-logo-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
@@ -261,12 +248,10 @@
   </header>
 
   <main class="container">
-    <!-- VIEW 1: DASHBOARD -->
     <section id="view-dashboard" class="view active">
       <div id="dashboard-grid" class="dashboard-grid"></div>
     </section>
 
-    <!-- VIEW 2: PIANO DI RISPARMIO -->
     <section id="view-savings" class="view">
       <div class="widget" style="margin-bottom: 16px;">
         <div class="widget-title">
@@ -300,7 +285,6 @@
       <div id="goals-container" class="goals-grid"></div>
     </section>
 
-    <!-- VIEW 3: IMPOSTAZIONI -->
     <section id="view-settings" class="view">
       <div class="settings-tabs">
         <button class="stab active" data-stab="general">⚙️ Generale & Budget</button>
@@ -310,7 +294,6 @@
         <button class="stab" data-stab="backup">💾 Esportazione & Dati</button>
       </div>
 
-      <!-- Tab: Generale -->
       <div id="stab-general" class="settings-panel active">
         <div class="form-grid" style="max-width:480px;">
           <div>
@@ -348,7 +331,6 @@
         </div>
       </div>
 
-      <!-- Tab: Finestre Dashboard -->
       <div id="stab-widgets" class="settings-panel">
         <div class="setting-row">
           <div>
@@ -360,7 +342,6 @@
         <div id="widget-config-list" style="margin-top:10px;"></div>
       </div>
 
-      <!-- Tab: Categorie -->
       <div id="stab-categories" class="settings-panel">
         <form id="cat-form" class="form-row" style="margin-bottom:14px;">
           <div style="display:flex; gap:8px;">
@@ -375,7 +356,6 @@
         <div id="cat-list"></div>
       </div>
 
-      <!-- Tab: Sicurezza & Privacy -->
       <div id="stab-security" class="settings-panel">
         <div class="setting-row">
           <div>
@@ -396,7 +376,6 @@
         </div>
       </div>
 
-      <!-- Tab: Esportazione & Dati -->
       <div id="stab-backup" class="settings-panel">
         <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">
           Tutti i dati sono salvati esclusivamente nella memoria locale del tuo browser. Usa queste opzioni per fare backup o trasferire i dati.
@@ -410,7 +389,6 @@
     </section>
   </main>
 
-  <!-- Bottom Navigation Bar -->
   <nav class="bottom-nav">
     <button class="nav-item active" data-view="dashboard">
       <span class="nav-ico">📊</span>
@@ -426,7 +404,6 @@
     </button>
   </nav>
 
-  <!-- MODAL: Esportazione & Importazione -->
   <div id="modal-export" class="overlay">
     <div class="modal">
       <div class="modal-head">
@@ -452,7 +429,6 @@
     </div>
   </div>
 
-  <!-- MODAL: PIN Lock / Setup -->
   <div id="modal-pin" class="overlay">
     <div class="modal pin-screen">
       <div id="pin-logo-slot" style="width:48px; height:48px; margin:0 auto 10px;"></div>
@@ -482,6 +458,12 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
     const STORAGE_KEY = 'smartbudget_v1_data';
 
     const DEFAULT_CATEGORIES = [
@@ -584,10 +566,7 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, 512, 512);
-        const pngUrl = canvas.toDataURL('image/png');
-        const appleIcon = document.getElementById('apple-touch-icon');
-        if (appleIcon) appleIcon.href = pngUrl;
-        window.__appIconPng = pngUrl;
+        window.__appIconPng = canvas.toDataURL('image/png');
         URL.revokeObjectURL(url);
       };
       img.src = url;
