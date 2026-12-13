@@ -53,14 +53,22 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    
-    /* Disabilita il pull-to-refresh (trascinamento verso il basso) mantenendo la navigazione dai bordi */
+
+    /* Disabilita pull-to-refresh e bounce */
     html, body {
-      overscroll-behavior-y: contain;
+      overscroll-behavior-y: none;
+      touch-action: pan-x pan-y;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
     }
 
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: calc(var(--nav-height) + 24px); transition: background 0.25s, color 0.25s; }
+    body {
+      padding-bottom: calc(var(--nav-height) + 24px);
+      transition: background 0.25s, color 0.25s;
+    }
 
+    /* Header minimal */
     header {
       position: sticky; top: 0; z-index: 40;
       background: var(--surface); border-bottom: 1px solid var(--border);
@@ -82,11 +90,13 @@
     .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
     .icon-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 
+    /* Container & Views */
     .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
     .view { display: none; animation: fadeIn 0.2s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* Dashboard Grid & Widgets */
     .dashboard-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
     .dashboard-grid.single-col .widget { grid-column: span 12 !important; }
     .widget { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
@@ -100,28 +110,28 @@
       .widget-form, .widget-chart, .widget-history, .widget-goals-mini { grid-column: span 12; }
     }
 
-    .widget-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .widget-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    /* KPI Cards */
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
     .kpi-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .kpi-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
-    .kpi-value { font-size: 1.3rem; font-weight: 800; }
+    .kpi-label { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 1.28rem; font-weight: 800; }
     .kpi-value.pos { color: var(--primary); }
     .kpi-value.neg { color: var(--danger); }
     .kpi-value.info { color: var(--info); }
 
-    /* Accounts Pills in Dashboard */
-    .accounts-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    /* Accounts Chips / Cards */
+    .accounts-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
     .acc-card {
       background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; display: flex; flex-direction: column; gap: 4px;
     }
-    .acc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .acc-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--info-soft); color: var(--info); display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
-    .acc-name { font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .acc-type { font-size: 0.72rem; color: var(--text-muted); }
-    .acc-bal { font-weight: 800; font-size: 0.92rem; white-space: nowrap; }
+    .acc-top { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+    .acc-type { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .acc-bal { font-size: 1.08rem; font-weight: 800; margin-top: 2px; }
 
+    /* Budget Bar */
     .budget-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
     .budget-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; }
     .progress-track { width: 100%; height: 9px; background: var(--border); border-radius: 99px; overflow: hidden; }
@@ -129,6 +139,7 @@
     .progress-fill.warn { background: var(--warning); }
     .progress-fill.over { background: var(--danger); }
 
+    /* Forms & Inputs */
     .form-grid { display: grid; gap: 10px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
@@ -151,7 +162,8 @@
     .btn-danger:hover { background: var(--danger); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
 
-    .tx-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+    /* Transaction List */
+    .tx-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; }
     .tx-item {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border);
@@ -166,6 +178,7 @@
     .tx-amount.income { color: var(--primary); }
     .tx-amount.expense { color: var(--danger); }
 
+    /* Donut Chart */
     .chart-box { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: center; }
     .donut-wrap { position: relative; width: 170px; height: 170px; }
     .donut-center {
@@ -179,24 +192,20 @@
     .legend-left { display: flex; align-items: center; gap: 8px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; }
 
-    /* Advisor Box in Savings */
+    /* Savings & Advisor */
     .advisor-card {
       background: linear-gradient(135deg, var(--primary-soft), var(--info-soft));
-      border: 1px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
+      border: 1px solid var(--primary); border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
     }
-    .advisor-title { font-size: 0.98rem; font-weight: 800; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-    .advisor-list { display: grid; gap: 8px; }
+    .advisor-title { font-size: 1rem; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .advisor-list { display: grid; gap: 8px; margin-top: 10px; }
     .advisor-tip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.84rem;
-      line-height: 1.45;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 14px; font-size: 0.84rem; line-height: 1.45;
     }
+    .advisor-tip strong { color: var(--primary); }
+    .advisor-tip.warn strong { color: var(--warning); }
+    .advisor-tip.danger strong { color: var(--danger); }
 
     .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 16px; }
     .goal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
@@ -205,6 +214,7 @@
     .goal-sub { font-size: 0.78rem; color: var(--text-muted); }
     .goal-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
+    /* Settings Tabs & Rows */
     .settings-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
     .stab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-weight: 600; font-size: 0.84rem; cursor: pointer; white-space: nowrap; }
     .stab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -213,6 +223,7 @@
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .setting-row:last-child { border-bottom: none; }
 
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
       background: var(--surface); border-top: 1px solid var(--border);
@@ -227,6 +238,7 @@
     .nav-item span.nav-ico { font-size: 1.25rem; }
     .nav-item.active { color: var(--primary); }
 
+    /* Modals & PIN Lock */
     .overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
@@ -238,6 +250,7 @@
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 
+    /* PIN Pad */
     .pin-screen { text-align: center; max-width: 340px; }
     .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0; }
     .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary); transition: background 0.15s; }
@@ -259,6 +272,7 @@
 </head>
 <body>
 
+  <!-- Header -->
   <header>
     <div class="brand">
       <svg id="app-logo-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
@@ -276,7 +290,7 @@
       </svg>
       <div class="brand-text">
         <h1 id="header-title">SmartBudget</h1>
-        <span id="header-subtitle">Gestione Spese & Risparmio</span>
+        <span id="header-subtitle">Spese, Conti & Piano di Risparmio</span>
       </div>
     </div>
     <div class="header-actions">
@@ -295,7 +309,7 @@
     <!-- VIEW 2: PIANO DI RISPARMIO & CONSIGLI -->
     <section id="view-savings" class="view">
       <!-- Consulente Intelligente -->
-      <div id="savings-advisor-box" class="advisor-card"></div>
+      <div id="advisor-box" class="advisor-card"></div>
 
       <div class="widget" style="margin-bottom: 16px;">
         <div class="widget-title">
@@ -342,16 +356,12 @@
 
       <!-- Tab: Conti & Disponibilità -->
       <div id="stab-accounts" class="settings-panel active">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-          <div>
-            <h3 style="font-size:1rem;">Le tue Disponibilità (Conti, Carte & Contanti)</h3>
-            <p style="font-size:0.78rem; color:var(--text-muted);">Inserisci i saldi già in tuo possesso e la loro provenienza per tenerli tutti sotto controllo.</p>
-          </div>
-          <div style="background:var(--primary-soft); color:var(--primary); padding:8px 12px; border-radius:10px; font-weight:800; font-size:0.9rem;">
-            Totale Conti: <span id="settings-accounts-total">0,00 €</span>
-          </div>
+        <div style="margin-bottom:14px;">
+          <h3 style="font-size:1rem; margin-bottom:4px;">💳 Conti, Carte e Liquidità Iniziale</h3>
+          <p style="font-size:0.82rem; color:var(--text-muted);">
+            Inserisci i saldi già disponibili su conti correnti, carte prepagate, contanti o plafond carta di credito. Ogni nuova entrata o uscita aggiornerà automaticamente il conto selezionato.
+          </p>
         </div>
-
         <form id="account-form" class="form-grid" style="background:var(--surface-alt); padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
           <div class="form-row">
             <div>
@@ -359,27 +369,29 @@
               <input type="text" id="acc-name" placeholder="Es. Intesa Sanpaolo, Revolut, Contanti..." required />
             </div>
             <div>
-              <label>Provenienza / Tipologia</label>
-              <select id="acc-source">
+              <label>Tipologia</label>
+              <select id="acc-type">
                 <option value="Conto Corrente">🏦 Conto Corrente</option>
                 <option value="Carta Prepagata">💳 Carta Prepagata / Debito</option>
-                <option value="Conto Deposito / Risparmio">📈 Conto Deposito / Risparmio</option>
-                <option value="Contanti / Portafoglio">💵 Contanti / Portafoglio</option>
-                <option value="Buoni / Altro">🎟️ Buoni / Altro</option>
+                <option value="Carta di Credito">💎 Carta di Credito (Plafond)</option>
+                <option value="Contanti">💵 Contanti / Portafoglio</option>
+                <option value="Conto Risparmio">🐷 Conto Risparmio / Deposito</option>
+                <option value="Altro">📁 Altro</option>
               </select>
             </div>
           </div>
           <div class="form-row">
             <div>
-              <label>Disponibilità Attuale</label>
-              <input type="number" id="acc-balance" step="0.01" placeholder="1250.00" required />
+              <label>Disponibilità Iniziale già presente</label>
+              <input type="number" id="acc-initial" step="0.01" placeholder="0.00" required />
             </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button type="submit" class="btn btn-primary" style="width:100%;">+ Aggiungi Disponibilità</button>
+            <div>
+              <label>Colore identificativo</label>
+              <input type="color" id="acc-color" value="#10b981" style="height:40px; padding:4px;" />
             </div>
           </div>
+          <button type="submit" class="btn btn-primary">+ Aggiungi Conto / Disponibilità</button>
         </form>
-
         <div id="accounts-settings-list"></div>
       </div>
 
@@ -483,6 +495,7 @@
     </section>
   </main>
 
+  <!-- Bottom Navigation Bar -->
   <nav class="bottom-nav">
     <button class="nav-item active" data-view="dashboard">
       <span class="nav-ico">📊</span>
@@ -498,6 +511,7 @@
     </button>
   </nav>
 
+  <!-- MODAL: Esportazione & Importazione -->
   <div id="modal-export" class="overlay">
     <div class="modal">
       <div class="modal-head">
@@ -523,6 +537,7 @@
     </div>
   </div>
 
+  <!-- MODAL: PIN Lock / Setup -->
   <div id="modal-pin" class="overlay">
     <div class="modal pin-screen">
       <div id="pin-logo-slot" style="width:48px; height:48px; margin:0 auto 10px;"></div>
@@ -558,6 +573,21 @@
       });
     }
 
+    // Impedisce il gesto di trascinamento verso il basso (pull-to-refresh) preservando lo scroll interno
+    let touchStartY = 0;
+    document.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', e => {
+      const touchY = e.touches[0].clientY;
+      const deltaY = touchY - touchStartY;
+      const scrollable = e.target.closest('.tx-list, .settings-tabs');
+      if (!scrollable && window.scrollY <= 0 && deltaY > 0) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
     const STORAGE_KEY = 'smartbudget_v1_data';
 
     const DEFAULT_CATEGORIES = [
@@ -569,19 +599,19 @@
       { id: 'c6', name: 'Stipendio / Entrate', emoji: '💼', color: '#059669' }
     ];
 
+    const DEFAULT_ACCOUNTS = [
+      { id: 'a1', name: 'Conto Principale', type: 'Conto Corrente', initial: 2450, color: '#3b82f6' },
+      { id: 'a2', name: 'Carta Prepagata', type: 'Carta Prepagata', initial: 320, color: '#10b981' },
+      { id: 'a3', name: 'Contanti', type: 'Contanti', initial: 85, color: '#f59e0b' }
+    ];
+
     const DEFAULT_WIDGETS = [
-      { id: 'kpi', label: 'Riepilogo Saldi & Budget', enabled: true },
-      { id: 'accounts', label: 'Le mie Disponibilità (Conti & Carte)', enabled: true },
+      { id: 'kpi', label: 'Riepilogo Patrimonio & Budget', enabled: true },
+      { id: 'accounts', label: 'Saldi Conti & Carte', enabled: true },
       { id: 'form', label: 'Nuova Transazione', enabled: true },
       { id: 'chart', label: 'Grafico Uscite per Categoria', enabled: true },
       { id: 'history', label: 'Ultimi Movimenti', enabled: true },
       { id: 'goals_mini', label: 'Anteprima Obiettivi Risparmio', enabled: true }
-    ];
-
-    const DEFAULT_ACCOUNTS = [
-      { id: 'a1', name: 'Conto Principale', source: 'Conto Corrente', balance: 2450.00 },
-      { id: 'a2', name: 'Carta Prepagata', source: 'Carta Prepagata', balance: 320.00 },
-      { id: 'a3', name: 'Portafoglio Contanti', source: 'Contanti / Portafoglio', balance: 85.00 }
     ];
 
     function getDemoData() {
@@ -627,13 +657,14 @@
         if (!raw) return getDemoData();
         const parsed = JSON.parse(raw);
         const demo = getDemoData();
-        const mergedWidgets = Array.isArray(parsed.settings?.widgets) ? [...parsed.settings.widgets] : demo.settings.widgets;
-        if (!mergedWidgets.some(w => w.id === 'accounts')) {
-          mergedWidgets.splice(1, 0, { id: 'accounts', label: 'Le mie Disponibilità (Conti & Carte)', enabled: true });
+        const savedWidgets = Array.isArray(parsed.settings?.widgets) ? parsed.settings.widgets : demo.settings.widgets;
+        // Assicura che il widget accounts sia presente anche per chi aggiorna da versione precedente
+        if (!savedWidgets.some(w => w.id === 'accounts')) {
+          savedWidgets.splice(1, 0, { id: 'accounts', label: 'Saldi Conti & Carte', enabled: true });
         }
         return {
-          settings: { ...demo.settings, ...(parsed.settings || {}), widgets: mergedWidgets },
-          accounts: Array.isArray(parsed.accounts) ? parsed.accounts : demo.accounts,
+          settings: { ...demo.settings, ...(parsed.settings || {}), widgets: savedWidgets },
+          accounts: Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : demo.accounts,
           categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : demo.categories,
           transactions: Array.isArray(parsed.transactions) ? parsed.transactions : demo.transactions,
           goals: Array.isArray(parsed.goals) ? parsed.goals : demo.goals
@@ -660,13 +691,15 @@
       return `${Number(num || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${state.settings.currency}`;
     }
 
-    function getSourceIcon(source) {
-      if (!source) return '🏦';
-      if (source.includes('Carta')) return '💳';
-      if (source.includes('Deposito')) return '📈';
-      if (source.includes('Contanti')) return '💵';
-      if (source.includes('Buoni')) return '🎟️';
-      return '🏦';
+    function getAccountBalance(acc) {
+      const delta = state.transactions
+        .filter(t => t.accId === acc.id)
+        .reduce((sum, t) => sum + (t.type === 'income' ? t.amount : -t.amount), 0);
+      return Number(acc.initial || 0) + delta;
+    }
+
+    function getTotalLiquidity() {
+      return state.accounts.reduce((sum, acc) => sum + getAccountBalance(acc), 0);
     }
 
     function generateAppIcons() {
@@ -688,18 +721,15 @@
       img.src = url;
     }
 
-    function switchToTab(viewName, settingsSubTab) {
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
-      if (settingsSubTab) {
-        document.querySelectorAll('.stab').forEach(b => b.classList.toggle('active', b.dataset.stab === settingsSubTab));
-        document.querySelectorAll('.settings-panel').forEach(p => p.classList.toggle('active', p.id === `stab-${settingsSubTab}`));
-      }
-      renderAll();
-    }
-
     document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.addEventListener('click', () => switchToTab(btn.dataset.view));
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(`view-${btn.dataset.view}`);
+        if (target) target.classList.add('active');
+        renderAll();
+      });
     });
 
     document.querySelectorAll('.stab').forEach(btn => {
@@ -710,6 +740,11 @@
         document.getElementById(`stab-${btn.dataset.stab}`)?.classList.add('active');
       });
     });
+
+    window.goToAccountsSettings = () => {
+      document.querySelector('.nav-item[data-view="settings"]')?.click();
+      document.querySelector('.stab[data-stab="accounts"]')?.click();
+    };
 
     document.getElementById('btn-privacy')?.addEventListener('click', () => {
       state.settings.hideAmounts = !state.settings.hideAmounts;
@@ -748,8 +783,7 @@
 
       const income = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
       const expense = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-      const netFlow = income - expense;
-      const totalAccounts = (state.accounts || []).reduce((a, b) => a + Number(b.balance || 0), 0);
+      const totalLiquidity = getTotalLiquidity();
 
       state.settings.widgets.forEach(w => {
         if (!w.enabled) return;
@@ -762,8 +796,7 @@
           const barClass = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
           card.innerHTML = `
             <div class="kpi-row">
-              <div class="kpi-box"><div class="kpi-label">Disponibilità Totali</div><div class="kpi-value info">${fmt(totalAccounts)}</div></div>
-              <div class="kpi-box"><div class="kpi-label">Flusso Netto Mese</div><div class="kpi-value ${netFlow >= 0 ? 'pos' : 'neg'}">${netFlow >= 0 ? '+' : ''}${fmt(netFlow)}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Disponibilità Totale</div><div class="kpi-value info">${fmt(totalLiquidity)}</div></div>
               <div class="kpi-box"><div class="kpi-label">Entrate Registrate</div><div class="kpi-value pos">+${fmt(income)}</div></div>
               <div class="kpi-box"><div class="kpi-label">Uscite Registrate</div><div class="kpi-value neg">-${fmt(expense)}</div></div>
             </div>
@@ -779,33 +812,31 @@
         }
 
         if (w.id === 'accounts') {
-          const accs = state.accounts || [];
-          const accCards = accs.length ? accs.map(a => `
-            <div class="acc-card">
-              <div class="acc-left">
-                <div class="acc-ico">${getSourceIcon(a.source)}</div>
-                <div style="min-width:0;">
-                  <div class="acc-name">${a.name}</div>
-                  <div class="acc-type">${a.source}</div>
+          const accHTML = state.accounts.map(acc => {
+            const bal = getAccountBalance(acc);
+            return `
+              <div class="acc-card" style="border-left: 4px solid ${acc.color || '#10b981'};">
+                <div class="acc-top">
+                  <span>${acc.name}</span>
+                  <span class="acc-type">${acc.type}</span>
                 </div>
+                <div class="acc-bal" style="color:${bal >= 0 ? 'var(--text)' : 'var(--danger)'};">${fmt(bal)}</div>
               </div>
-              <div class="acc-bal">${fmt(a.balance)}</div>
-            </div>
-          `).join('') : `<p style="font-size:0.84rem; color:var(--text-muted);">Nessun conto inserito. Aggiungili dalle Impostazioni.</p>`;
-
+            `;
+          }).join('');
           card.innerHTML = `
             <div class="widget-title">
-              <span>💳 Le mie Disponibilità (${accs.length})</span>
-              <button class="btn btn-outline btn-sm" onclick="switchToTab('settings', 'accounts')">+ Gestisci Conti</button>
+              <span>💳 Conti & Disponibilità</span>
+              <button class="btn btn-outline btn-sm" onclick="goToAccountsSettings()">+ Gestisci</button>
             </div>
-            <div class="accounts-strip">${accCards}</div>
+            <div class="accounts-strip">${accHTML}</div>
           `;
         }
 
         if (w.id === 'form') {
           const today = new Date().toISOString().split('T')[0];
           const catOpts = state.categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
-          const accOpts = (state.accounts || []).map(a => `<option value="${a.id}">${getSourceIcon(a.source)} ${a.name}</option>`).join('');
+          const accOpts = state.accounts.map(a => `<option value="${a.id}">${a.name} (${a.type})</option>`).join('');
           card.innerHTML = `
             <div class="widget-title">➕ Nuova Transazione</div>
             <form id="tx-form" class="form-grid">
@@ -828,15 +859,12 @@
               </div>
               <div class="form-row">
                 <div>
-                  <label>Categoria</label>
-                  <select id="tx-cat">${catOpts}</select>
+                  <label>Conto / Carta</label>
+                  <select id="tx-acc">${accOpts}</select>
                 </div>
                 <div>
-                  <label>Conto / Carta</label>
-                  <select id="tx-acc">
-                    <option value="">Nessuno (solo storico)</option>
-                    ${accOpts}
-                  </select>
+                  <label>Categoria</label>
+                  <select id="tx-cat">${catOpts}</select>
                 </div>
               </div>
               <div>
@@ -858,14 +886,15 @@
             .sort((a, b) => b.date.localeCompare(a.date));
           const itemsHTML = filtered.length ? filtered.map(t => {
             const cat = state.categories.find(c => c.id === t.catId) || { emoji: '📌', name: 'Altro', color: '#64748b' };
-            const acc = (state.accounts || []).find(a => a.id === t.accId);
+            const acc = state.accounts.find(a => a.id === t.accId);
+            const accLabel = acc ? ` • ${acc.name}` : '';
             return `
               <div class="tx-item">
                 <div class="tx-left">
                   <div class="tx-icon" style="background:${cat.color}22;">${cat.emoji}</div>
                   <div class="tx-info">
                     <div class="tx-title">${t.desc}</div>
-                    <div class="tx-meta">${cat.name}${acc ? ` • ${acc.name}` : ''} • ${t.date}</div>
+                    <div class="tx-meta">${cat.name}${accLabel} • ${t.date}</div>
                   </div>
                 </div>
                 <div class="tx-right">
@@ -908,32 +937,19 @@
 
       document.getElementById('tx-form')?.addEventListener('submit', e => {
         e.preventDefault();
-        const type = document.getElementById('tx-type').value;
-        const amount = parseFloat(document.getElementById('tx-amount').value);
-        const accId = document.getElementById('tx-acc').value;
-        if (!amount || amount <= 0) return;
-
         const tx = {
           id: 'tx_' + Date.now(),
-          type,
-          amount,
+          type: document.getElementById('tx-type').value,
+          amount: parseFloat(document.getElementById('tx-amount').value),
           desc: document.getElementById('tx-desc').value.trim(),
+          accId: document.getElementById('tx-acc').value,
           catId: document.getElementById('tx-cat').value,
-          accId,
           date: document.getElementById('tx-date').value
         };
-
-        // Aggiorna automaticamente il saldo del conto selezionato
-        if (accId) {
-          const acc = (state.accounts || []).find(a => a.id === accId);
-          if (acc) {
-            acc.balance = Number(acc.balance || 0) + (type === 'income' ? amount : -amount);
-          }
-        }
-
+        if (!tx.amount || tx.amount <= 0) return;
         state.transactions.unshift(tx);
         saveState();
-        showToast('Movimento registrato e saldo aggiornato!');
+        showToast('Movimento registrato!');
         renderAll();
       });
     }
@@ -975,100 +991,98 @@
 
     window.setTxFilter = (f) => { filterType = f; renderDashboard(); };
     window.deleteTx = (id) => {
-      const tx = state.transactions.find(t => t.id === id);
-      if (tx && tx.accId) {
-        const acc = (state.accounts || []).find(a => a.id === tx.accId);
-        if (acc) {
-          acc.balance = Number(acc.balance || 0) - (tx.type === 'income' ? tx.amount : -tx.amount);
-        }
-      }
       state.transactions = state.transactions.filter(t => t.id !== id);
       saveState();
       showToast('Movimento eliminato');
       renderAll();
     };
 
-    // Savings Goals & Smart Advisor
+    // Smart Savings Advisor + Goals
+    function renderAdvisor(income, expense, totalLiquidity) {
+      const box = document.getElementById('advisor-box');
+      if (!box) return;
+
+      const netCashflow = income - expense;
+      const targetSaveRate = Number(state.settings.saveRate || 20);
+      const recommendedMonthlySave = income > 0 ? (income * targetSaveRate) / 100 : 0;
+
+      let totalMonthlyGoalsNeeded = 0;
+      state.goals.forEach(g => {
+        const rem = Math.max(0, g.target - g.saved);
+        const months = Math.max(1, Math.ceil((new Date(g.deadline) - new Date()) / (1000 * 60 * 60 * 24 * 30)));
+        totalMonthlyGoalsNeeded += rem / months;
+      });
+
+      // Trova categoria di spesa più alta
+      const byCat = {};
+      state.transactions.filter(t => t.type === 'expense').forEach(t => {
+        byCat[t.catId] = (byCat[t.catId] || 0) + t.amount;
+      });
+      const topCatEntry = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+      const topCat = topCatEntry ? state.categories.find(c => c.id === topCatEntry[0]) : null;
+      const topCatVal = topCatEntry ? topCatEntry[1] : 0;
+
+      const tips = [];
+
+      // 1. Analisi sostenibilità obiettivi
+      if (state.goals.length === 0) {
+        tips.push(`<div class="advisor-tip"><strong>1. Crea il tuo primo obiettivo:</strong> Hai una disponibilità complessiva di <strong>${fmt(totalLiquidity)}</strong>. Imposta un Fondo Emergenza o un traguardo qui sotto per calcolare la quota mensile ideale.</div>`);
+      } else if (netCashflow >= totalMonthlyGoalsNeeded) {
+        const surplusAfterGoals = netCashflow - totalMonthlyGoalsNeeded;
+        tips.push(`<div class="advisor-tip"><strong>1. Piano sostenibile:</strong> Per raggiungere tutti i tuoi obiettivi in tempo servono <strong>${fmt(totalMonthlyGoalsNeeded)}/mese</strong>. Il tuo margine netto attuale (${fmt(netCashflow)}) li copre interamente lasciandoti <strong>${fmt(surplusAfterGoals)}</strong> extra.</div>`);
+      } else {
+        const gap = totalMonthlyGoalsNeeded - Math.max(0, netCashflow);
+        tips.push(`<div class="advisor-tip danger"><strong>1. Attenzione al ritmo di risparmio:</strong> Per rispettare le scadenze servono <strong>${fmt(totalMonthlyGoalsNeeded)}/mese</strong>, ma mancano <strong>${fmt(gap)}/mese</strong> rispetto al tuo flusso attuale. Prova ad allungare una scadenza o ridurre le uscite variabili.</div>`);
+      }
+
+      // 2. Regola percentuale sul reddito
+      if (income > 0) {
+        const actualRate = Math.max(0, Math.round((netCashflow / income) * 100));
+        if (actualRate >= targetSaveRate) {
+          tips.push(`<div class="advisor-tip"><strong>2. Regola del ${targetSaveRate}% rispettata:</strong> Stai trattenendo circa il <strong>${actualRate}%</strong> delle entrate (${fmt(netCashflow)}), superando il tuo target di ${fmt(recommendedMonthlySave)}/mese. Sposta subito questa cifra su un conto risparmio dedicato appena ricevi lo stipendio.</div>`);
+        } else {
+          tips.push(`<div class="advisor-tip warn"><strong>2. Aumenta la quota accantonata:</strong> Il tuo target è risparmiare il <strong>${targetSaveRate}%</strong> (${fmt(recommendedMonthlySave)}/mese), ma attualmente sei al <strong>${actualRate}%</strong>. Automatizza un trasferimento a inizio mese per evitare di spenderlo.</div>`);
+        }
+      }
+
+      // 3. Consiglio taglio spesa principale + allocazione liquidità
+      if (topCat && expense > 0) {
+        const cut15 = topCatVal * 0.15;
+        tips.push(`<div class="advisor-tip"><strong>3. Dove ottimizzare subito:</strong> La tua voce di spesa principale è <strong>${topCat.emoji} ${topCat.name}</strong> (${fmt(topCatVal)}). Riducendola anche solo del 15% libereresti <strong>${fmt(cut15)}/mese</strong> (${fmt(cut15 * 12)} in un anno) da destinare direttamente ai tuoi obiettivi.</div>`);
+      }
+
+      box.innerHTML = `
+        <div class="advisor-title">🧠 Piano & Consigli per i tuoi Obiettivi</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Analisi automatica basata su disponibilità (${fmt(totalLiquidity)}), entrate, uscite e scadenze impostate:</div>
+        <div class="advisor-list">${tips.join('')}</div>
+      `;
+    }
+
     function renderSavings() {
       const container = document.getElementById('goals-container');
       const capEl = document.getElementById('savings-capacity');
-      const advisorEl = document.getElementById('savings-advisor-box');
       if (!container) return;
 
       const income = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
       const expense = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+      const totalLiquidity = getTotalLiquidity();
       const net = Math.max(0, income - expense);
-      const totalAccounts = (state.accounts || []).reduce((a, b) => a + Number(b.balance || 0), 0);
-      const totalGoalsSaved = state.goals.reduce((a, g) => a + Number(g.saved || 0), 0);
 
-      if (capEl) capEl.textContent = `Margine attuale: ${fmt(net)}`;
+      renderAdvisor(income, expense, totalLiquidity);
+      if (capEl) capEl.textContent = `Margine flussi: ${fmt(net)}`;
 
-      // Calcola fabbisogno mensile totale per tutti gli obiettivi
-      let totalMonthlyNeeded = 0;
-      let totalRemainingGoals = 0;
-      const goalBreakdowns = state.goals.map(g => {
+      container.innerHTML = state.goals.map(g => {
+        const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
         const rem = Math.max(0, g.target - g.saved);
         const months = Math.max(1, Math.ceil((new Date(g.deadline) - new Date()) / (1000 * 60 * 60 * 24 * 30)));
-        const monthly = rem / months;
-        totalMonthlyNeeded += monthly;
-        totalRemainingGoals += rem;
-        return { ...g, rem, months, monthly };
-      });
+        const monthlyNeeded = rem / months;
 
-      // Trova la categoria di spesa più alta
-      const expByCat = {};
-      state.transactions.filter(t => t.type === 'expense').forEach(t => {
-        expByCat[t.catId] = (expByCat[t.catId] || 0) + t.amount;
-      });
-      const topCatEntry = Object.entries(expByCat).sort((a, b) => b[1] - a[1])[0];
-      const topCat = topCatEntry ? state.categories.find(c => c.id === topCatEntry[0]) : null;
-
-      // Genera consigli personalizzati
-      if (advisorEl) {
-        const tips = [];
-        const targetRate = Number(state.settings.saveRate || 20);
-        const idealMonthlySave = income > 0 ? (income * targetRate) / 100 : 0;
-
-        if (state.goals.length === 0) {
-          tips.push(`📌 <strong>Inizia creando un obiettivo:</strong> Con le tue entrate attuali (${fmt(income)}), mettere da parte il <strong>${targetRate}%</strong> equivale a <strong>${fmt(idealMonthlySave)} al mese</strong>.`);
-        } else {
-          tips.push(`📊 <strong>Fabbisogno Obiettivi:</strong> Per raggiungere tutti i tuoi ${state.goals.length} obiettivi entro le scadenze ti servono <strong>${fmt(totalMonthlyNeeded)} / mese</strong> (mancano in totale ${fmt(totalRemainingGoals)}).`);
-
-          if (net >= totalMonthlyNeeded && totalMonthlyNeeded > 0) {
-            tips.push(`✅ <strong>Piano sostenibile!</strong> Il tuo margine netto attuale (<strong>${fmt(net)}</strong>) copre interamente la quota mensile richiesta. Ti restano anche <strong>${fmt(net - totalMonthlyNeeded)}</strong> di margine extra.`);
-          } else if (totalMonthlyNeeded > 0) {
-            const gap = totalMonthlyNeeded - net;
-            tips.push(`⚠️ <strong>Attenzione al ritmo mensile:</strong> Il tuo margine attuale (${fmt(net)}) è inferiore di <strong>${fmt(gap)} / mese</strong> rispetto a quanto serve per rispettare tutte le scadenze.`);
-          }
-        }
-
-        const unallocatedCash = Math.max(0, totalAccounts - totalGoalsSaved);
-        if (unallocatedCash > 0 && totalRemainingGoals > 0) {
-          const suggestedBoost = Math.min(unallocatedCash * 0.3, totalRemainingGoals);
-          tips.push(`💳 <strong>Sfrutta le tue disponibilità:</strong> Hai <strong>${fmt(totalAccounts)}</strong> sui tuoi conti/carte. Puoi valutare di destinare subito una quota (es. <strong>${fmt(suggestedBoost)}</strong>, pari al 30% della liquidità libera) agli obiettivi più vicini lasciando il resto come cuscinetto.`);
-        }
-
-        if (topCat && topCatEntry[1] > 0) {
-          const cut15 = topCatEntry[1] * 0.15;
-          tips.push(`✂️ <strong>Dove ottimizzare le spese:</strong> La voce più pesante è <strong>${topCat.emoji} ${topCat.name}</strong> (${fmt(topCatEntry[1])}). Riducendola del 15% libereresti <strong>${fmt(cut15)} / mese</strong> extra per i tuoi obiettivi.`);
-        }
-
-        advisorEl.innerHTML = `
-          <div class="advisor-title">🧠 Piano & Consigli per i tuoi Obiettivi</div>
-          <div class="advisor-list">
-            ${tips.map(t => `<div class="advisor-tip">${t}</div>`).join('')}
-          </div>
-        `;
-      }
-
-      container.innerHTML = goalBreakdowns.map(g => {
-        const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
         return `
           <div class="goal-card">
             <div class="goal-header">
               <div>
                 <div class="goal-title">${g.name}</div>
-                <div class="goal-sub">Scadenza: ${g.deadline} (${g.months} mesi)</div>
+                <div class="goal-sub">Scadenza: ${g.deadline} (${months} mesi)</div>
               </div>
               <button class="btn btn-danger btn-sm" onclick="deleteGoal('${g.id}')">✕</button>
             </div>
@@ -1080,7 +1094,7 @@
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             </div>
             <div style="font-size:0.8rem; color:var(--text-muted); background:var(--surface-alt); padding:8px 10px; border-radius:10px;">
-              Quota consigliata: <strong style="color:var(--primary);">${fmt(g.monthly)} / mese</strong>
+              Quota consigliata: <strong style="color:var(--primary);">${fmt(monthlyNeeded)} / mese</strong>
             </div>
             <div class="goal-actions">
               <button class="btn btn-outline btn-sm" onclick="addGoalFunds('${g.id}', 50)">+50 ${state.settings.currency}</button>
@@ -1128,77 +1142,34 @@
       renderAll();
     };
 
-    // Accounts Management in Settings
-    function renderAccountsSettings() {
-      const listEl = document.getElementById('accounts-settings-list');
-      const totEl = document.getElementById('settings-accounts-total');
-      const accs = state.accounts || [];
-      const total = accs.reduce((a, b) => a + Number(b.balance || 0), 0);
-      if (totEl) totEl.textContent = fmt(total);
-
-      if (!listEl) return;
-      if (!accs.length) {
-        listEl.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted);">Nessun conto o carta registrato.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = accs.map(a => `
-        <div class="setting-row">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div class="acc-ico">${getSourceIcon(a.source)}</div>
-            <div>
-              <strong>${a.name}</strong>
-              <div style="font-size:0.75rem; color:var(--text-muted);">${a.source}</div>
-            </div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <strong style="font-size:0.95rem;">${fmt(a.balance)}</strong>
-            <button class="btn btn-outline btn-sm" onclick="editAccountBalance('${a.id}')">✏️ Saldo</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteAccount('${a.id}')">✕</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('account-form')?.addEventListener('submit', e => {
-      e.preventDefault();
-      if (!state.accounts) state.accounts = [];
-      state.accounts.push({
-        id: 'acc_' + Date.now(),
-        name: document.getElementById('acc-name').value.trim(),
-        source: document.getElementById('acc-source').value,
-        balance: parseFloat(document.getElementById('acc-balance').value) || 0
-      });
-      saveState();
-      e.target.reset();
-      showToast('Disponibilità aggiunta!');
-      renderAll();
-    });
-
-    window.editAccountBalance = (id) => {
-      const acc = (state.accounts || []).find(a => a.id === id);
-      if (!acc) return;
-      const val = prompt(`Inserisci il nuovo saldo per "${acc.name}":`, acc.balance);
-      if (val === null) return;
-      const num = parseFloat(val.replace(',', '.'));
-      if (!isNaN(num)) {
-        acc.balance = num;
-        saveState();
-        showToast('Saldo aggiornato!');
-        renderAll();
-      }
-    };
-
-    window.deleteAccount = (id) => {
-      state.accounts = (state.accounts || []).filter(a => a.id !== id);
-      saveState();
-      showToast('Conto rimosso');
-      renderAll();
-    };
-
     // Settings Rendering & Handlers
     function renderSettings() {
-      renderAccountsSettings();
+      // Accounts list in settings
+      const accList = document.getElementById('accounts-settings-list');
+      if (accList) {
+        accList.innerHTML = state.accounts.map(acc => {
+          const currentBal = getAccountBalance(acc);
+          return `
+            <div class="setting-row" style="flex-wrap:wrap;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="dot" style="background:${acc.color || '#10b981'}"></span>
+                  <strong>${acc.name}</strong>
+                  <span style="font-size:0.72rem; background:var(--surface-alt); padding:2px 8px; border-radius:99px; border:1px solid var(--border);">${acc.type}</span>
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+                  Saldo iniziale: <strong>${fmt(acc.initial)}</strong> • Disponibilità attuale: <strong style="color:var(--primary);">${fmt(currentBal)}</strong>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="editAccountInitial('${acc.id}')">✏️ Modifica Saldo Iniziale</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteAccount('${acc.id}')">Elimina</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       document.getElementById('set-app-name').value = state.settings.appName;
       document.getElementById('set-currency').value = state.settings.currency;
       document.getElementById('set-budget').value = state.settings.monthlyBudget;
@@ -1247,6 +1218,44 @@
         `).join('');
       }
     }
+
+    document.getElementById('account-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      state.accounts.push({
+        id: 'acc_' + Date.now(),
+        name: document.getElementById('acc-name').value.trim(),
+        type: document.getElementById('acc-type').value,
+        initial: parseFloat(document.getElementById('acc-initial').value) || 0,
+        color: document.getElementById('acc-color').value
+      });
+      saveState();
+      e.target.reset();
+      showToast('Conto / disponibilità aggiunto!');
+      renderAll();
+    });
+
+    window.editAccountInitial = (id) => {
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      const val = prompt(`Inserisci la nuova disponibilità iniziale per "${acc.name}":`, acc.initial);
+      if (val === null) return;
+      const num = parseFloat(val);
+      if (!isNaN(num)) {
+        acc.initial = num;
+        saveState();
+        renderAll();
+        showToast('Saldo iniziale aggiornato!');
+      }
+    };
+
+    window.deleteAccount = (id) => {
+      if (state.accounts.length <= 1) return showToast('Serve almeno un conto attivo');
+      if (!confirm('Eliminare questo conto? I movimenti associati resteranno nello storico.')) return;
+      state.accounts = state.accounts.filter(a => a.id !== id);
+      saveState();
+      renderAll();
+      showToast('Conto eliminato');
+    };
 
     document.getElementById('btn-save-general')?.addEventListener('click', () => {
       state.settings.appName = document.getElementById('set-app-name').value.trim() || 'SmartBudget';
@@ -1396,11 +1405,11 @@
 
     document.getElementById('btn-do-csv')?.addEventListener('click', () => {
       const sep = document.getElementById('export-sep').value;
-      const rows = [['Data', 'Tipo', 'Categoria', 'Conto', 'Descrizione', 'Importo'].join(sep)];
+      const rows = [['Data', 'Tipo', 'Conto', 'Categoria', 'Descrizione', 'Importo'].join(sep)];
       state.transactions.forEach(t => {
         const cat = state.categories.find(c => c.id === t.catId)?.name || 'Altro';
-        const acc = (state.accounts || []).find(a => a.id === t.accId)?.name || '';
-        rows.push([t.date, t.type === 'income' ? 'Entrata' : 'Uscita', cat, acc, `"${t.desc.replace(/"/g, '""')}"`, t.amount.toFixed(2)].join(sep));
+        const acc = state.accounts.find(a => a.id === t.accId)?.name || 'Generale';
+        rows.push([t.date, t.type === 'income' ? 'Entrata' : 'Uscita', acc, cat, `"${t.desc.replace(/"/g, '""')}"`, t.amount.toFixed(2)].join(sep));
       });
       downloadFile(rows.join('\n'), 'smartbudget-movimenti.csv', 'text/csv;charset=utf-8;');
     });
@@ -1418,6 +1427,9 @@
           const imported = JSON.parse(ev.target.result);
           if (imported.transactions && imported.settings) {
             state = imported;
+            if (!Array.isArray(state.accounts) || !state.accounts.length) {
+              state.accounts = getDemoData().accounts;
+            }
             saveState();
             closeModal('modal-export');
             applyTheme();
