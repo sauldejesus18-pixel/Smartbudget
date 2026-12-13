@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SmartBudget" />
+  <title>SmartBudget — Spese & Piano di Risparmio</title>
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Crect x='110' y='150' width='292' height='212' rx='36' fill='none' stroke='%23ffffff' stroke-width='26'/%3E%3Cpath d='M110 212 H402' stroke='%23ffffff' stroke-width='22'/%3E%3Ccircle cx='336' cy='286' r='22' fill='%23ffffff'/%3E%3Cpath d='M290 120 L355 75 L395 115' fill='none' stroke='%23a7f3d0' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.12);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --info: #3b82f6;
+      --info-soft: rgba(59, 130, 246, 0.12);
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+      --nav-height: 68px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #10b981;
+      --primary-hover: #34d399;
+      --primary-soft: rgba(16, 185, 129, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.18);
+      --info: #60a5fa;
+      --info-soft: rgba(96, 165, 250, 0.18);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: calc(var(--nav-height) + 24px); transition: background 0.25s, color 0.25s; }
+
+    /* Header minimal */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand svg { width: 34px; height: 34px; flex-shrink: 0; }
+    .brand-text h1 { font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
+    .brand-text span { font-size: 0.75rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .icon-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    /* Container & Views */
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Dashboard Grid & Widgets */
+    .dashboard-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .dashboard-grid.single-col .widget { grid-column: span 12 !important; }
+    .widget { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .widget-kpi { grid-column: span 12; }
+    .widget-form { grid-column: span 5; }
+    .widget-chart { grid-column: span 7; }
+    .widget-history { grid-column: span 7; }
+    .widget-goals-mini { grid-column: span 5; }
+    @media (max-width: 820px) {
+      .widget-form, .widget-chart, .widget-history, .widget-goals-mini { grid-column: span 12; }
+    }
+
+    .widget-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+
+    /* KPI Cards */
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .kpi-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 1.35rem; font-weight: 800; }
+    .kpi-value.pos { color: var(--primary); }
+    .kpi-value.neg { color: var(--danger); }
+
+    /* Budget Bar */
+    .budget-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .budget-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 9px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; }
+    .progress-fill.warn { background: var(--warning); }
+    .progress-fill.over { background: var(--danger); }
+
+    /* Forms & Inputs */
+    .form-grid { display: grid; gap: 10px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .btn {
+      padding: 10px 16px; border-radius: 10px; border: none; font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    /* Transaction List */
+    .tx-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+    .tx-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tx-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .tx-info { min-width: 0; }
+    .tx-title { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tx-amount { font-weight: 700; font-size: 0.9rem; }
+    .tx-amount.income { color: var(--primary); }
+    .tx-amount.expense { color: var(--danger); }
+
+    /* Donut Chart */
+    .chart-box { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: center; }
+    .donut-wrap { position: relative; width: 170px; height: 170px; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; pointer-events: none;
+    }
+    .donut-center small { font-size: 0.72rem; color: var(--text-muted); }
+    .donut-center strong { font-size: 1rem; font-weight: 800; }
+    .legend { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 8px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; }
+    .legend-left { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* Savings Goals */
+    .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 16px; }
+    .goal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+    .goal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .goal-title { font-weight: 700; font-size: 1rem; }
+    .goal-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .goal-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Settings Tabs & Rows */
+    .settings-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .stab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-weight: 600; font-size: 0.84rem; cursor: pointer; white-space: nowrap; }
+    .stab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .settings-panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .settings-panel.active { display: block; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .setting-row:last-child { border-bottom: none; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center; z-index: 45;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.04);
+    }
+    .nav-item {
+      flex: 1; height: 100%; border: none; background: transparent; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: color 0.15s;
+    }
+    .nav-item span.nav-ico { font-size: 1.25rem; }
+    .nav-item.active { color: var(--primary); }
+
+    /* Modals & PIN Lock */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      width: 100%; max-width: 440px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+    /* PIN Pad */
+    .pin-screen { text-align: center; max-width: 340px; }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary); transition: background 0.15s; }
+    .pin-dot.filled { background: var(--primary); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .pin-key {
+      padding: 14px; font-size: 1.2rem; font-weight: 700; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); cursor: pointer;
+    }
+    .pin-key:active { background: var(--primary-soft); }
+
+    .toast {
+      position: fixed; bottom: calc(var(--nav-height) + 14px); left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 0.84rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 90;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <svg id="app-logo-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#10b981"/>
+            <stop offset="100%" stop-color="#047857"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#logoGrad)"/>
+        <rect x="110" y="150" width="292" height="212" rx="36" fill="none" stroke="#ffffff" stroke-width="26"/>
+        <path d="M110 212 H402" stroke="#ffffff" stroke-width="22"/>
+        <circle cx="336" cy="286" r="22" fill="#ffffff"/>
+        <path d="M290 120 L355 75 L395 115" fill="none" stroke="#a7f3d0" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1 id="header-title">SmartBudget</h1>
+        <span id="header-subtitle">Gestione Spese & Risparmio</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btn-privacy" title="Mostra/Nascondi importi">👁️</button>
+      <button class="icon-btn" id="btn-theme" title="Cambia tema">🌓</button>
+      <button class="icon-btn" id="btn-lock" title="Blocca con PIN" style="display:none;">🔒</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div id="dashboard-grid" class="dashboard-grid"></div>
+    </section>
+
+    <!-- VIEW 2: PIANO DI RISPARMIO -->
+    <section id="view-savings" class="view">
+      <div class="widget" style="margin-bottom: 16px;">
+        <div class="widget-title">
+          <span>🎯 Nuovo Obiettivo di Risparmio</span>
+          <span id="savings-capacity" style="font-size:0.8rem; color:var(--primary);"></span>
+        </div>
+        <form id="goal-form" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label>Nome Obiettivo</label>
+              <input type="text" id="goal-name" placeholder="Es. Fondo Emergenza, Vacanza..." required />
+            </div>
+            <div>
+              <label>Importo Obiettivo</label>
+              <input type="number" id="goal-target" step="0.01" min="1" placeholder="2000" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label>Già messo da parte</label>
+              <input type="number" id="goal-saved" step="0.01" min="0" value="0" />
+            </div>
+            <div>
+              <label>Data Scadenza</label>
+              <input type="date" id="goal-deadline" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">+ Crea Obiettivo</button>
+        </form>
+      </div>
+      <div id="goals-container" class="goals-grid"></div>
+    </section>
+
+    <!-- VIEW 3: IMPOSTAZIONI -->
+    <section id="view-settings" class="view">
+      <div class="settings-tabs">
+        <button class="stab active" data-stab="general">⚙️ Generale & Budget</button>
+        <button class="stab" data-stab="widgets">🧩 Finestre Dashboard</button>
+        <button class="stab" data-stab="categories">🏷️ Categorie</button>
+        <button class="stab" data-stab="security">🔐 Sicurezza & Privacy</button>
+        <button class="stab" data-stab="backup">💾 Esportazione & Dati</button>
+      </div>
+
+      <!-- Tab: Generale -->
+      <div id="stab-general" class="settings-panel active">
+        <div class="form-grid" style="max-width:480px;">
+          <div>
+            <label>Nome Portafoglio</label>
+            <input type="text" id="set-app-name" />
+          </div>
+          <div class="form-row">
+            <div>
+              <label>Valuta</label>
+              <select id="set-currency">
+                <option value="€">Euro (€)</option>
+                <option value="$">Dollaro ($)</option>
+                <option value="£">Sterlina (£)</option>
+                <option value="CHF">Franco Svizzero (CHF)</option>
+              </select>
+            </div>
+            <div>
+              <label>Budget Mensile Max (0 = disattivo)</label>
+              <input type="number" id="set-budget" min="0" step="10" />
+            </div>
+          </div>
+          <div>
+            <label>Obiettivo Risparmio Mensile (% sulle entrate)</label>
+            <input type="number" id="set-save-rate" min="0" max="100" />
+          </div>
+          <button class="btn btn-primary" id="btn-save-general">Salva Preferenze</button>
+        </div>
+        <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border); display:flex; align-items:center; gap:14px;">
+          <div id="icon-preview-slot"></div>
+          <div>
+            <strong style="font-size:0.9rem;">Icona App per GitHub / Home</strong>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin:4px 0 8px;">Scarica l'icona in PNG ad alta risoluzione per il tuo repository.</p>
+            <button class="btn btn-outline btn-sm" id="btn-download-icon">⬇️ Scarica Icona PNG</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Finestre Dashboard -->
+      <div id="stab-widgets" class="settings-panel">
+        <div class="setting-row">
+          <div>
+            <strong>Layout Colonna Singola</strong>
+            <div style="font-size:0.78rem; color:var(--text-muted);">Mostra tutti i riquadri uno sotto l'altro anche su desktop</div>
+          </div>
+          <input type="checkbox" id="set-single-col" style="width:20px; height:20px;" />
+        </div>
+        <div id="widget-config-list" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Tab: Categorie -->
+      <div id="stab-categories" class="settings-panel">
+        <form id="cat-form" class="form-row" style="margin-bottom:14px;">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="cat-emoji" value="🛍️" maxlength="2" style="width:54px; text-align:center;" />
+            <input type="text" id="cat-name" placeholder="Nuova categoria..." required />
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="color" id="cat-color" value="#10b981" style="width:54px; padding:4px; height:40px;" />
+            <button type="submit" class="btn btn-primary" style="flex:1;">+ Aggiungi</button>
+          </div>
+        </form>
+        <div id="cat-list"></div>
+      </div>
+
+      <!-- Tab: Sicurezza & Privacy -->
+      <div id="stab-security" class="settings-panel">
+        <div class="setting-row">
+          <div>
+            <strong>Nascondi importi all'avvio</strong>
+            <div style="font-size:0.78rem; color:var(--text-muted);">Oscura automaticamente saldi e spese quando apri l'app</div>
+          </div>
+          <input type="checkbox" id="set-hide-start" style="width:20px; height:20px;" />
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong>Blocco con PIN a 4 cifre</strong>
+            <div id="pin-status-text" style="font-size:0.78rem; color:var(--text-muted);">Nessun PIN impostato</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btn-setup-pin">Imposta / Cambia PIN</button>
+            <button class="btn btn-danger btn-sm" id="btn-remove-pin" style="display:none;">Rimuovi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Esportazione & Dati -->
+      <div id="stab-backup" class="settings-panel">
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">
+          Tutti i dati sono salvati esclusivamente nella memoria locale del tuo browser. Usa queste opzioni per fare backup o trasferire i dati.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-open-export">📤 Apri Finestra Esportazione & Backup</button>
+          <button class="btn btn-outline" id="btn-load-demo">🔄 Ripristina Dati di Esempio</button>
+          <button class="btn btn-danger" id="btn-reset-all">🗑️ Cancella Tutto</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="dashboard">
+      <span class="nav-ico">📊</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" data-view="savings">
+      <span class="nav-ico">🎯</span>
+      <span>Risparmio</span>
+    </button>
+    <button class="nav-item" data-view="settings">
+      <span class="nav-ico">⚙️</span>
+      <span>Impostazioni</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: Esportazione & Importazione -->
+  <div id="modal-export" class="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📤 Esportazione & Backup</h3>
+        <button class="icon-btn" onclick="closeModal('modal-export')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Separatore CSV (per Excel italiano usa Punto e Virgola)</label>
+          <select id="export-sep">
+            <option value=";">Punto e virgola (;)</option>
+            <option value=",">Virgola (,)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btn-do-csv">📄 Scarica Movimenti (.CSV)</button>
+        <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
+        <button class="btn btn-outline" id="btn-do-json">💾 Scarica Backup Completo (.JSON)</button>
+        <div>
+          <label>Ripristina da file .JSON</label>
+          <input type="file" id="import-json-file" accept=".json" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PIN Lock / Setup -->
+  <div id="modal-pin" class="overlay">
+    <div class="modal pin-screen">
+      <div id="pin-logo-slot" style="width:48px; height:48px; margin:0 auto 10px;"></div>
+      <h3 id="pin-modal-title">Inserisci PIN</h3>
+      <p id="pin-modal-sub" style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Digita il codice a 4 cifre</p>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-pad" id="pin-pad">
+        <button class="pin-key" data-num="1">1</button>
+        <button class="pin-key" data-num="2">2</button>
+        <button class="pin-key" data-num="3">3</button>
+        <button class="pin-key" data-num="4">4</button>
+        <button class="pin-key" data-num="5">5</button>
+        <button class="pin-key" data-num="6">6</button>
+        <button class="pin-key" data-num="7">7</button>
+        <button class="pin-key" data-num="8">8</button>
+        <button class="pin-key" data-num="9">9</button>
+        <button class="pin-key" id="pin-cancel" style="font-size:0.85rem;">Annulla</button>
+        <button class="pin-key" data-num="0">0</button>
+        <button class="pin-key" id="pin-del">⌫</button>
+      </div>
+      <button id="pin-forgot" class="btn btn-outline btn-sm" style="margin-top:14px; width:100%;">PIN dimenticato? Sblocca e rimuovi PIN</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'smartbudget_v1_data';
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'c1', name: 'Alimentari', emoji: '🛒', color: '#10b981' },
+      { id: 'c2', name: 'Casa & Bollette', emoji: '🏠', color: '#3b82f6' },
+      { id: 'c3', name: 'Trasporti', emoji: '🚗', color: '#f59e0b' },
+      { id: 'c4', name: 'Svago & Ristoranti', emoji: '🍕', color: '#ec4899' },
+      { id: 'c5', name: 'Salute', emoji: '💊', color: '#8b5cf6' },
+      { id: 'c6', name: 'Stipendio / Entrate', emoji: '💼', color: '#059669' }
+    ];
+
+    const DEFAULT_WIDGETS = [
+      { id: 'kpi', label: 'Riepilogo Saldi & Budget', enabled: true },
+      { id: 'form', label: 'Nuova Transazione', enabled: true },
+      { id: 'chart', label: 'Grafico Uscite per Categoria', enabled: true },
+      { id: 'history', label: 'Ultimi Movimenti', enabled: true },
+      { id: 'goals_mini', label: 'Anteprima Obiettivi Risparmio', enabled: true }
+    ];
+
+    function getDemoData() {
+      const today = new Date().toISOString().split('T')[0];
+      const nextYear = new Date(new Date().setMonth(new Date().getMonth() + 8)).toISOString().split('T')[0];
+      return {
+        settings: {
+          appName: 'SmartBudget',
+          currency: '€',
+          monthlyBudget: 1500,
+          saveRate: 20,
+          darkMode: false,
+          singleCol: false,
+          hideAmounts: false,
+          hideOnStart: false,
+          pin: null,
+          widgets: JSON.parse(JSON.stringify(DEFAULT_WIDGETS))
+        },
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        transactions: [
+          { id: 't1', type: 'income', desc: 'Stipendio Mensile', amount: 2200, catId: 'c6', date: today },
+          { id: 't2', type: 'expense', desc: 'Affitto & Condominio', amount: 650, catId: 'c2', date: today },
+          { id: 't3', type: 'expense', desc: 'Spesa Settimanale', amount: 115.50, catId: 'c1', date: today },
+          { id: 't4', type: 'expense', desc: 'Rifornimento Auto', amount: 60, catId: 'c3', date: today },
+          { id: 't5', type: 'expense', desc: 'Cena Fuori', amount: 42, catId: 'c4', date: today }
+        ],
+        goals: [
+          { id: 'g1', name: 'Fondo Emergenza', target: 5000, saved: 1850, deadline: nextYear },
+          { id: 'g2', name: 'Viaggio Estivo', target: 1500, saved: 600, deadline: nextYear }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let filterType = 'all';
+    let pinMode = 'unlock';
+    let pinBuffer = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDemoData();
+        const parsed = JSON.parse(raw);
+        const demo = getDemoData();
+        return {
+          settings: { ...demo.settings, ...(parsed.settings || {}) },
+          categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : demo.categories,
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : demo.transactions,
+          goals: Array.isArray(parsed.goals) ? parsed.goals : demo.goals
+        };
+      } catch (e) {
+        return getDemoData();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function fmt(num) {
+      if (state.settings.hideAmounts) return `•••• ${state.settings.currency}`;
+      return `${Number(num || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${state.settings.currency}`;
+    }
+
+    function generateAppIcons() {
+      const svgEl = document.getElementById('app-logo-svg');
+      if (!svgEl) return;
+      const svgData = new XMLSerializer().serializeToString(svgEl);
+      const img = new Image();
+      const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 512, 512);
+        const pngUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('apple-touch-icon');
+        if (appleIcon) appleIcon.href = pngUrl;
+        window.__appIconPng = pngUrl;
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(`view-${btn.dataset.view}`);
+        if (target) target.classList.add('active');
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.stab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`stab-${btn.dataset.stab}`)?.classList.add('active');
+      });
+    });
+
+    document.getElementById('btn-privacy')?.addEventListener('click', () => {
+      state.settings.hideAmounts = !state.settings.hideAmounts;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btn-theme')?.addEventListener('click', () => {
+      state.settings.darkMode = !state.settings.darkMode;
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('btn-lock')?.addEventListener('click', () => {
+      if (state.settings.pin) openPinModal('unlock');
+    });
+
+    function applyTheme() {
+      document.body.classList.toggle('dark', !!state.settings.darkMode);
+      const privBtn = document.getElementById('btn-privacy');
+      if (privBtn) {
+        privBtn.textContent = state.settings.hideAmounts ? '🙈' : '👁️';
+        privBtn.classList.toggle('active', !!state.settings.hideAmounts);
+      }
+      const lockBtn = document.getElementById('btn-lock');
+      if (lockBtn) lockBtn.style.display = state.settings.pin ? 'inline-flex' : 'none';
+      const titleEl = document.getElementById('header-title');
+      if (titleEl) titleEl.textContent = state.settings.appName || 'SmartBudget';
+    }
+
+    function renderDashboard() {
+      const grid = document.getElementById('dashboard-grid');
+      if (!grid) return;
+      grid.classList.toggle('single-col', !!state.settings.singleCol);
+      grid.innerHTML = '';
+
+      const income = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+      const expense = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+      const balance = income - expense;
+
+      state.settings.widgets.forEach(w => {
+        if (!w.enabled) return;
+        const card = document.createElement('div');
+        card.className = `widget widget-${w.id.replace('_', '-')}`;
+
+        if (w.id === 'kpi') {
+          const budget = Number(state.settings.monthlyBudget || 0);
+          const pct = budget > 0 ? Math.min(100, Math.round((expense / budget) * 100)) : 0;
+          const barClass = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
+          card.innerHTML = `
+            <div class="kpi-row">
+              <div class="kpi-box"><div class="kpi-label">Saldo Attuale</div><div class="kpi-value ${balance >= 0 ? 'pos' : 'neg'}">${fmt(balance)}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Entrate Totali</div><div class="kpi-value pos">+${fmt(income)}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Uscite Totali</div><div class="kpi-value neg">-${fmt(expense)}</div></div>
+            </div>
+            ${budget > 0 ? `
+              <div class="budget-wrap">
+                <div class="budget-head">
+                  <span>Budget Mensile Spesa (${pct}%)</span>
+                  <strong>${fmt(expense)} / ${fmt(budget)}</strong>
+                </div>
+                <div class="progress-track"><div class="progress-fill ${barClass}" style="width:${pct}%"></div></div>
+              </div>` : ''}
+          `;
+        }
+
+        if (w.id === 'form') {
+          const today = new Date().toISOString().split('T')[0];
+          const catOpts = state.categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+          card.innerHTML = `
+            <div class="widget-title">➕ Nuova Transazione</div>
+            <form id="tx-form" class="form-grid">
+              <div class="form-row">
+                <div>
+                  <label>Tipo</label>
+                  <select id="tx-type">
+                    <option value="expense">Uscita (-)</option>
+                    <option value="income">Entrata (+)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Importo</label>
+                  <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required />
+                </div>
+              </div>
+              <div>
+                <label>Descrizione</label>
+                <input type="text" id="tx-desc" placeholder="Es. Spesa supermercato, Stipendio..." required />
+              </div>
+              <div class="form-row">
+                <div>
+                  <label>Categoria</label>
+                  <select id="tx-cat">${catOpts}</select>
+                </div>
+                <div>
+                  <label>Data</label>
+                  <input type="date" id="tx-date" value="${today}" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Registra Movimento</button>
+            </form>
+          `;
+        }
+
+        if (w.id === 'chart') {
+          card.innerHTML = `<div class="widget-title">🍩 Uscite per Categoria</div>${buildDonutHTML(expense)}`;
+        }
+
+        if (w.id === 'history') {
+          const filtered = state.transactions
+            .filter(t => filterType === 'all' || t.type === filterType)
+            .sort((a, b) => b.date.localeCompare(a.date));
+          const itemsHTML = filtered.length ? filtered.map(t => {
+            const cat = state.categories.find(c => c.id === t.catId) || { emoji: '📌', name: 'Altro', color: '#64748b' };
+            return `
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-icon" style="background:${cat.color}22;">${cat.emoji}</div>
+                  <div class="tx-info">
+                    <div class="tx-title">${t.desc}</div>
+                    <div class="tx-meta">${cat.name} • ${t.date}</div>
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <span class="tx-amount ${t.type}">${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}</span>
+                  <button class="btn btn-danger btn-sm" onclick="deleteTx('${t.id}')">✕</button>
+                </div>
+              </div>`;
+          }).join('') : `<p style="font-size:0.85rem; color:var(--text-muted);">Nessun movimento registrato.</p>`;
+
+          card.innerHTML = `
+            <div class="widget-title">
+              <span>📋 Storico Movimenti</span>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-sm ${filterType==='all'?'btn-primary':'btn-outline'}" onclick="setTxFilter('all')">Tutti</button>
+                <button class="btn btn-sm ${filterType==='expense'?'btn-primary':'btn-outline'}" onclick="setTxFilter('expense')">Uscite</button>
+                <button class="btn btn-sm ${filterType==='income'?'btn-primary':'btn-outline'}" onclick="setTxFilter('income')">Entrate</button>
+              </div>
+            </div>
+            <div class="tx-list">${itemsHTML}</div>
+          `;
+        }
+
+        if (w.id === 'goals_mini') {
+          const miniHTML = state.goals.length ? state.goals.slice(0, 3).map(g => {
+            const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+            return `
+              <div style="margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+                  <strong>${g.name}</strong>
+                  <span>${fmt(g.saved)} / ${fmt(g.target)} (${pct}%)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </div>`;
+          }).join('') : `<p style="font-size:0.84rem; color:var(--text-muted);">Nessun obiettivo attivo.</p>`;
+          card.innerHTML = `<div class="widget-title">🎯 Obiettivi Risparmio</div>${miniHTML}`;
+        }
+
+        grid.appendChild(card);
+      });
+
+      document.getElementById('tx-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const tx = {
+          id: 'tx_' + Date.now(),
+          type: document.getElementById('tx-type').value,
+          amount: parseFloat(document.getElementById('tx-amount').value),
+          desc: document.getElementById('tx-desc').value.trim(),
+          catId: document.getElementById('tx-cat').value,
+          date: document.getElementById('tx-date').value
+        };
+        if (!tx.amount || tx.amount <= 0) return;
+        state.transactions.unshift(tx);
+        saveState();
+        showToast('Movimento registrato!');
+        renderAll();
+      });
+    }
+
+    function buildDonutHTML(totalExpense) {
+      if (totalExpense <= 0) return `<p style="font-size:0.85rem; color:var(--text-muted);">Registra un'uscita per visualizzare la ripartizione.</p>`;
+      const byCat = {};
+      state.transactions.filter(t => t.type === 'expense').forEach(t => {
+        byCat[t.catId] = (byCat[t.catId] || 0) + t.amount;
+      });
+      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      let acc = 0;
+      const stops = [];
+      const legendItems = [];
+
+      entries.forEach(([catId, val]) => {
+        const cat = state.categories.find(c => c.id === catId) || { name: 'Altro', emoji: '📌', color: '#64748b' };
+        const pct = (val / totalExpense) * 100;
+        stops.push(`${cat.color} ${acc}% ${acc + pct}%`);
+        acc += pct;
+        legendItems.push(`
+          <div class="legend-item">
+            <div class="legend-left"><span class="dot" style="background:${cat.color}"></span><span>${cat.emoji} ${cat.name}</span></div>
+            <strong>${Math.round(pct)}% (${fmt(val)})</strong>
+          </div>
+        `);
+      });
+
+      return `
+        <div class="chart-box">
+          <div class="donut-wrap" style="border-radius:50%; background:conic-gradient(${stops.join(', ')}); padding:26px;">
+            <div style="width:100%; height:100%; background:var(--surface); border-radius:50%;"></div>
+            <div class="donut-center"><small>Totale Uscite</small><strong>${fmt(totalExpense)}</strong></div>
+          </div>
+          <div class="legend">${legendItems.join('')}</div>
+        </div>
+      `;
+    }
+
+    window.setTxFilter = (f) => { filterType = f; renderDashboard(); };
+    window.deleteTx = (id) => {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      showToast('Movimento eliminato');
+      renderAll();
+    };
+
+    function renderSavings() {
+      const container = document.getElementById('goals-container');
+      const capEl = document.getElementById('savings-capacity');
+      if (!container) return;
+
+      const income = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+      const expense = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+      const net = Math.max(0, income - expense);
+      if (capEl) capEl.textContent = `Margine attuale: ${fmt(net)}`;
+
+      container.innerHTML = state.goals.map(g => {
+        const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+        const rem = Math.max(0, g.target - g.saved);
+        const months = Math.max(1, Math.ceil((new Date(g.deadline) - new Date()) / (1000 * 60 * 60 * 24 * 30)));
+        const monthlyNeeded = rem / months;
+
+        return `
+          <div class="goal-card">
+            <div class="goal-header">
+              <div>
+                <div class="goal-title">${g.name}</div>
+                <div class="goal-sub">Scadenza: ${g.deadline} (${months} mesi)</div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="deleteGoal('${g.id}')">✕</button>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
+                <strong>${fmt(g.saved)}</strong>
+                <span>su ${fmt(g.target)} (${pct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); background:var(--surface-alt); padding:8px 10px; border-radius:10px;">
+              Quota consigliata: <strong style="color:var(--primary);">${fmt(monthlyNeeded)} / mese</strong>
+            </div>
+            <div class="goal-actions">
+              <button class="btn btn-outline btn-sm" onclick="addGoalFunds('${g.id}', 50)">+50 ${state.settings.currency}</button>
+              <button class="btn btn-outline btn-sm" onclick="addGoalFunds('${g.id}', 100)">+100 ${state.settings.currency}</button>
+              <button class="btn btn-primary btn-sm" onclick="customGoalFunds('${g.id}')">+ Importo</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('goal-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      state.goals.push({
+        id: 'g_' + Date.now(),
+        name: document.getElementById('goal-name').value.trim(),
+        target: parseFloat(document.getElementById('goal-target').value),
+        saved: parseFloat(document.getElementById('goal-saved').value) || 0,
+        deadline: document.getElementById('goal-deadline').value
+      });
+      saveState();
+      e.target.reset();
+      showToast('Obiettivo creato!');
+      renderAll();
+    });
+
+    window.addGoalFunds = (id, amount) => {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      g.saved += amount;
+      saveState();
+      showToast(`Aggiunti ${amount} ${state.settings.currency}!`);
+      renderAll();
+    };
+
+    window.customGoalFunds = (id) => {
+      const val = prompt('Quanto vuoi aggiungere a questo obiettivo?');
+      const num = parseFloat(val);
+      if (num > 0) window.addGoalFunds(id, num);
+    };
+
+    window.deleteGoal = (id) => {
+      state.goals = state.goals.filter(g => g.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    function renderSettings() {
+      document.getElementById('set-app-name').value = state.settings.appName;
+      document.getElementById('set-currency').value = state.settings.currency;
+      document.getElementById('set-budget').value = state.settings.monthlyBudget;
+      document.getElementById('set-save-rate').value = state.settings.saveRate;
+      document.getElementById('set-single-col').checked = !!state.settings.singleCol;
+      document.getElementById('set-hide-start').checked = !!state.settings.hideOnStart;
+
+      const iconSlot = document.getElementById('icon-preview-slot');
+      if (iconSlot && !iconSlot.innerHTML) {
+        iconSlot.innerHTML = document.getElementById('app-logo-svg').outerHTML;
+        iconSlot.querySelector('svg').style.width = '56px';
+        iconSlot.querySelector('svg').style.height = '56px';
+      }
+
+      const pinText = document.getElementById('pin-status-text');
+      const remPinBtn = document.getElementById('btn-remove-pin');
+      if (pinText) pinText.textContent = state.settings.pin ? 'PIN attivo (4 cifre)' : 'Nessun PIN impostato';
+      if (remPinBtn) remPinBtn.style.display = state.settings.pin ? 'inline-flex' : 'none';
+
+      const wList = document.getElementById('widget-config-list');
+      if (wList) {
+        wList.innerHTML = state.settings.widgets.map((w, idx) => `
+          <div class="setting-row">
+            <label style="display:flex; align-items:center; gap:10px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" ${w.enabled ? 'checked' : ''} onchange="toggleWidget(${idx})" style="width:18px; height:18px;" />
+              <span>${w.label}</span>
+            </label>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-outline btn-sm" onclick="moveWidget(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button class="btn btn-outline btn-sm" onclick="moveWidget(${idx}, 1)" ${idx === state.settings.widgets.length - 1 ? 'disabled' : ''}>↓</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const cList = document.getElementById('cat-list');
+      if (cList) {
+        cList.innerHTML = state.categories.map(c => `
+          <div class="setting-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="dot" style="background:${c.color}"></span>
+              <span>${c.emoji} <strong>${c.name}</strong></span>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="deleteCategory('${c.id}')">Elimina</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.getElementById('btn-save-general')?.addEventListener('click', () => {
+      state.settings.appName = document.getElementById('set-app-name').value.trim() || 'SmartBudget';
+      state.settings.currency = document.getElementById('set-currency').value;
+      state.settings.monthlyBudget = parseFloat(document.getElementById('set-budget').value) || 0;
+      state.settings.saveRate = parseFloat(document.getElementById('set-save-rate').value) || 0;
+      saveState();
+      applyTheme();
+      renderAll();
+      showToast('Preferenze salvate!');
+    });
+
+    document.getElementById('btn-download-icon')?.addEventListener('click', () => {
+      if (!window.__appIconPng) return;
+      const a = document.createElement('a');
+      a.href = window.__appIconPng;
+      a.download = 'smartbudget-icon-512.png';
+      a.click();
+    });
+
+    document.getElementById('set-single-col')?.addEventListener('change', e => {
+      state.settings.singleCol = e.target.checked;
+      saveState();
+      renderDashboard();
+    });
+
+    window.toggleWidget = (idx) => {
+      state.settings.widgets[idx].enabled = !state.settings.widgets[idx].enabled;
+      saveState();
+      renderDashboard();
+    };
+
+    window.moveWidget = (idx, dir) => {
+      const arr = state.settings.widgets;
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      saveState();
+      renderSettings();
+      renderDashboard();
+    };
+
+    document.getElementById('cat-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      state.categories.push({
+        id: 'c_' + Date.now(),
+        emoji: document.getElementById('cat-emoji').value || '📌',
+        name: document.getElementById('cat-name').value.trim(),
+        color: document.getElementById('cat-color').value
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('cat-emoji').value = '🛍️';
+      renderAll();
+      showToast('Categoria aggiunta!');
+    });
+
+    window.deleteCategory = (id) => {
+      if (state.categories.length <= 1) return showToast('Serve almeno una categoria');
+      state.categories = state.categories.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('set-hide-start')?.addEventListener('change', e => {
+      state.settings.hideOnStart = e.target.checked;
+      saveState();
+    });
+
+    document.getElementById('btn-setup-pin')?.addEventListener('click', () => openPinModal('setup'));
+    document.getElementById('btn-remove-pin')?.addEventListener('click', () => {
+      state.settings.pin = null;
+      saveState();
+      applyTheme();
+      renderSettings();
+      showToast('PIN rimosso');
+    });
+
+    function openPinModal(mode) {
+      pinMode = mode;
+      pinBuffer = '';
+      updatePinDots();
+      const logoSlot = document.getElementById('pin-logo-slot');
+      if (logoSlot && !logoSlot.innerHTML) {
+        logoSlot.innerHTML = document.getElementById('app-logo-svg').outerHTML;
+      }
+      document.getElementById('pin-modal-title').textContent = mode === 'setup' ? 'Imposta Nuovo PIN' : 'App Bloccata';
+      document.getElementById('pin-modal-sub').textContent = mode === 'setup' ? 'Scegli 4 cifre per proteggere i dati' : 'Inserisci il PIN per accedere';
+      document.getElementById('pin-cancel').style.visibility = mode === 'setup' ? 'visible' : 'hidden';
+      document.getElementById('pin-forgot').style.display = mode === 'unlock' ? 'inline-flex' : 'none';
+      document.getElementById('modal-pin').classList.add('open');
+    }
+
+    function updatePinDots() {
+      document.querySelectorAll('#pin-dots .pin-dot').forEach((d, i) => {
+        d.classList.toggle('filled', i < pinBuffer.length);
+      });
+    }
+
+    document.querySelectorAll('#pin-pad .pin-key[data-num]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (pinBuffer.length >= 4) return;
+        pinBuffer += btn.dataset.num;
+        updatePinDots();
+        if (pinBuffer.length === 4) {
+          setTimeout(() => {
+            if (pinMode === 'setup') {
+              state.settings.pin = pinBuffer;
+              saveState();
+              closeModal('modal-pin');
+              applyTheme();
+              renderSettings();
+              showToast('PIN impostato con successo!');
+            } else {
+              if (pinBuffer === state.settings.pin) {
+                closeModal('modal-pin');
+              } else {
+                pinBuffer = '';
+                updatePinDots();
+                showToast('PIN errato, riprova');
+              }
+            }
+          }, 120);
+        }
+      });
+    });
+
+    document.getElementById('pin-del')?.addEventListener('click', () => {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+    });
+
+    document.getElementById('pin-cancel')?.addEventListener('click', () => closeModal('modal-pin'));
+    document.getElementById('pin-forgot')?.addEventListener('click', () => {
+      state.settings.pin = null;
+      saveState();
+      closeModal('modal-pin');
+      applyTheme();
+      renderSettings();
+      showToast('PIN rimosso e app sbloccata');
+    });
+
+    window.closeModal = (id) => document.getElementById(id)?.classList.remove('open');
+    document.getElementById('btn-open-export')?.addEventListener('click', () => {
+      document.getElementById('modal-export').classList.add('open');
+    });
+
+    document.getElementById('btn-do-csv')?.addEventListener('click', () => {
+      const sep = document.getElementById('export-sep').value;
+      const rows = [['Data', 'Tipo', 'Categoria', 'Descrizione', 'Importo'].join(sep)];
+      state.transactions.forEach(t => {
+        const cat = state.categories.find(c => c.id === t.catId)?.name || 'Altro';
+        rows.push([t.date, t.type === 'income' ? 'Entrata' : 'Uscita', cat, `"${t.desc.replace(/"/g, '""')}"`, t.amount.toFixed(2)].join(sep));
+      });
+      downloadFile(rows.join('\n'), 'smartbudget-movimenti.csv', 'text/csv;charset=utf-8;');
+    });
+
+    document.getElementById('btn-do-json')?.addEventListener('click', () => {
+      downloadFile(JSON.stringify(state, null, 2), 'smartbudget-backup.json', 'application/json');
+    });
+
+    document.getElementById('import-json-file')?.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (imported.transactions && imported.settings) {
+            state = imported;
+            saveState();
+            closeModal('modal-export');
+            applyTheme();
+            renderAll();
+            showToast('Backup ripristinato!');
+          }
+        } catch {
+          showToast('File JSON non valido');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btn-load-demo')?.addEventListener('click', () => {
+      state = getDemoData();
+      saveState();
+      applyTheme();
+      renderAll();
+      showToast('Dati di esempio ripristinati');
+    });
+
+    document.getElementById('btn-reset-all')?.addEventListener('click', () => {
+      if (!confirm('Vuoi davvero cancellare tutti i movimenti e gli obiettivi?')) return;
+      state.transactions = [];
+      state.goals = [];
+      saveState();
+      renderAll();
+      showToast('Tutti i dati sono stati cancellati');
+    });
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderSavings();
+      renderSettings();
+    }
+
+    if (state.settings.hideOnStart) state.settings.hideAmounts = true;
+    generateAppIcons();
+    applyTheme();
+    renderAll();
+    if (state.settings.pin) openPinModal('unlock');
+  </script>
+</body>
+</html>
