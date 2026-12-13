@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smartbudget-pwa-v1';
+const CACHE_NAME = 'smartbudget-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
