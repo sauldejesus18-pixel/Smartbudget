@@ -1,7 +1,7 @@
 {
   "name": "SmartBudget — Spese & Piano di Risparmio",
   "short_name": "SmartBudget",
-  "description": "App locale e privata per tracciare spese, conti, carte e pianificare obiettivi di risparmio.",
+  "description": "App locale e privata per tracciare spese, conti, ricorrenze e obiettivi di risparmio.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
